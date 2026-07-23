@@ -128,6 +128,7 @@ export function askOpenWebUI(cfg, model, toolIds, query) {
         if (!res.ok) {
           const detail = await res.text().catch(() => '');
           finish(new Error(`OWUI POST /api/chat/completions failed: ${res.status} ${detail.slice(0, 200)}`));
+          return; // finish is idempotent, but return for clarity (nothing more to do)
         }
         // success body is only a task ack; the answer arrives over the socket
       } catch (err) {
