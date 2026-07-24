@@ -1,12 +1,12 @@
 # mcp-assistant — minimal, single-tool MCP server on native Streamable HTTP.
 # Multi-stage: install prod deps, then a slim runtime as a non-root user.
 
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev
 
-FROM node:20-alpine AS runtime
+FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 # non-root

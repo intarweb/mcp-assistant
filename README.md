@@ -29,20 +29,22 @@ caller ──MCP/StreamableHTTP──▶ mcp-assistant ──JWT+socket.io──
 
 All configuration is environment-driven. **Nothing sensitive is persisted or logged.**
 
+> 🚧 **Auth model is being finalized.** The credential rows below (`ASSISTANT_OWUI_SECRET` / `ASSISTANT_OWUI_USER_ID` / `ASSISTANT_JWT_TTL_SECONDS`) describe the current mint-a-JWT path. Minting from the master `WEBUI_SECRET_KEY` inside the MCP is **being replaced** by a dedicated, scoped OWUI service identity (Tyr's proposal, Justin's decision pending). These rows will change when that lands — the `owui.js` auth path is intentionally on hold until then.
+
 | Env var | Required | Default | Description |
 |---|---|---|---|
 | `ASSISTANT_OWUI_URL` | no | `http://open-webui:8080` | OpenWebUI base URL (lan). |
-| `ASSISTANT_OWUI_SECRET` | **yes** | — | OpenWebUI's `WEBUI_SECRET_KEY` (from locket). Used to mint the JWT that authenticates BOTH the socket and the HTTP call. **Secret — inject via env/locket, never commit.** |
-| `ASSISTANT_OWUI_USER_ID` | **yes** | — | OpenWebUI user id the JWT is minted for. **Use a dedicated, least-privilege service user** (see security note). |
+| `ASSISTANT_OWUI_SECRET` | **yes** | — | The OWUI credential (currently `WEBUI_SECRET_KEY`; becoming a scoped service credential per the note above). From locket. **Secret — inject via env/locket, never commit.** |
+| `ASSISTANT_OWUI_USER_ID` | **yes** | — | The single OWUI service identity the assistant runs as. **One fixed, dedicated least-privilege service account — NOT per-caller / per-user** (the assistant never impersonates the end user). |
 | `ASSISTANT_MODEL_RESEARCH` | no | `sparx` | Model id for `mode:"research"`. |
 | `ASSISTANT_MODEL_QUICK` | no | *(empty)* | Model id for `mode:"quick"`. Unset ⇒ quick mode errors clearly. |
 | `ASSISTANT_TOOL_IDS` | no | *(empty)* | Comma-separated OpenWebUI tool ids enabled in research mode (e.g. `server:mcp:bifrost`). |
 | `ASSISTANT_PORT` | no | `8000` | HTTP listen port. |
 | `ASSISTANT_SOCKET_PATH` | no | `/ws/socket.io` | OpenWebUI socket.io path. |
 | `ASSISTANT_TIMEOUT_MS` | no | `240000` | Hard per-query timeout (ms). |
-| `ASSISTANT_JWT_TTL_SECONDS` | no | `600` | Lifetime of the per-request JWT (s). |
+| `ASSISTANT_JWT_TTL_SECONDS` | no | `600` | Lifetime of the per-request JWT (s). *(Relevant only while the mint-path stands; see the auth note above.)* |
 
-> 🔴 **Security:** this service holds the OpenWebUI **signing secret** (`WEBUI_SECRET_KEY`) and can mint a JWT for `ASSISTANT_OWUI_USER_ID`. Point it at a **dedicated, least-privilege OpenWebUI service user**, not a human/admin account. Inject the secret from locket at deploy time; never bake it into the image or commit it.
+> 🔴 **Security:** the assistant authenticates to OpenWebUI as **one fixed, dedicated, least-privilege service identity** (never per-user, never an admin/human account) — scoped to only what it needs: `POST /api/chat/completions` + its own socket events. The credential is injected from **locket** at deploy time; never baked into the image or committed. *(The exact credential form — scoped service login vs long-lived token vs the current master-secret mint — is being finalized per Tyr's proposal.)*
 
 ## Usage
 
