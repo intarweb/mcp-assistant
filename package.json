@@ -1,0 +1,26 @@
+{
+  "name": "mcp-assistant",
+  "version": "0.2.0",
+  "description": "Minimal MCP server exposing one `assistant` tool that runs a query through OpenWebUI (research / fast model) and returns the answer as text, persisting nothing.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mcp-assistant": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "build": "node scripts/build.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "socket.io-client": "^4.8.1",
+    "zod": "^3.24.1"
+  }
+}
