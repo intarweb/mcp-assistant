@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * mcp-assistant — a minimal MCP server exposing ONE tool, `assistant`, that runs
  * a query through OpenWebUI (research uses the full agentic model; quick uses a
