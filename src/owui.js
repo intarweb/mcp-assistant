@@ -144,7 +144,13 @@ export async function askOpenWebUI(cfg, plan, query) {
       const ev = (payload && payload.data) || {};
       const type = ev.type;
       const d = ev.data;
-      if (type === 'chat:completion' && d && Array.isArray(d.output)) {
+      if (type === 'chat:message:error' || (type === 'chat:completion' && d && d.error)) {
+        // OWUI reports a failed turn (e.g. the model is down) as an error event and
+        // never sends the completion, so stop now instead of waiting out the timeout.
+        const e = d && d.error;
+        const detail = (e && (e.content || e.message)) || (typeof e === 'string' ? e : 'unknown error');
+        finish(new Error(`OWUI chat failed: ${detail}`));
+      } else if (type === 'chat:completion' && d && Array.isArray(d.output)) {
         lastOutput = d.output; // keep the LAST growing snapshot
         if (d.done) done();
       } else if (type === 'chat:outlet') {
