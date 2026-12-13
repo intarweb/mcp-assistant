@@ -90,7 +90,7 @@ The result's `content[0].text` is the answer string.
      OpenWebUI signing secret. The OWUI socket is **JWT-only**; the same JWT also
      authorizes the HTTP `POST` — one credential.
   2. **socket.io** connect (websocket transport) → get `sid`, auto-join `user:{id}`.
-  3. `POST /api/chat/completions` with `chat_id = "local:"+uuid`. The `local:`
+  3. `POST /api/chat/completions` with `chat_id = "temporary:<socket sid>:<uuid>"`. The `temporary:`
      prefix makes OWUI treat the chat as **ephemeral** and never persist it. The
      HTTP call returns only a task ack; the answer streams over the socket.
   4. Read `events`: for `chat:completion`, `data.output` is a **growing snapshot**

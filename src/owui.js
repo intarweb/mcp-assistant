@@ -9,7 +9,7 @@
  *      The OWUI socket is JWT-ONLY (an sk- API key does NOT authenticate the
  *      socket). The SAME JWT also authorizes the HTTP POST (Bearer) — one credential.
  *   2. socket.io connect (websocket transport) → get `sid`, auto-join room user:{id}.
- *   3. POST /api/chat/completions with chat_id = "local:"+uuid. The `local:` prefix
+ *   3. POST /api/chat/completions with chat_id = "temporary:"+socket.id+":"+uuid. The `temporary:` prefix
  *      makes OWUI treat the chat as ephemeral and NEVER write it to the DB. The HTTP
  *      call returns only a task ack; the answer streams over the socket.
  *   4. Read `events`: for type "chat:completion", `data.output` is a GROWING SNAPSHOT
@@ -161,7 +161,11 @@ export async function askOpenWebUI(cfg, plan, query) {
         socket.emit('user-join', { auth: { token } });
         const body = {
           model: plan.model,
-          chat_id: 'local:' + randomUUID(), // ephemeral — OWUI never persists it
+          // ephemeral — OWUI never persists it. OWUI binds a temporary chat to the live
+          // socket that opens it, so the id must carry that socket's sid:
+          // temporary:<sid>:<uuid>. A bare 'local:'+uuid is refused with
+          // 404 "Temporary chat expired or unavailable".
+          chat_id: `temporary:${socket.id}:${randomUUID()}`,
           session_id: socket.id,
           id: randomUUID(),
           messages: [{ role: 'user', content: query }],
